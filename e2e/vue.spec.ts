@@ -70,3 +70,15 @@ test('protects shop management until a Sanctum session exists', async ({ page })
   await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()
   await expect(page).toHaveURL(/next=\/boutiques/)
 })
+
+test('protects team access until a Sanctum session exists', async ({ page }) => {
+  await page.goto('/equipe')
+  await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()
+  await expect(page).toHaveURL(/next=\/equipe/)
+})
+
+test('protects shop settings until a Sanctum session exists', async ({ page }) => {
+  await page.goto('/parametres')
+  await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()
+  await expect(page).toHaveURL(/next=\/parametres/)
+})
