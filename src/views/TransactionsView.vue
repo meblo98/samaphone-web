@@ -16,8 +16,15 @@ interface Transaction {
   occurred_at: string
 }
 
+interface Payment {
+  id: string
+  direction: 'in' | 'out'
+  amount: number
+}
+
 interface Collection<T> {
   data: T[]
+  meta?: { last_page: number }
 }
 
 const route = useRoute()
@@ -26,7 +33,24 @@ const transactions = ref<Transaction[]>([])
 const typeFilter = ref(typeof route.query.type === 'string' ? route.query.type : '')
 const loading = ref(false)
 const receiptLoadingId = ref<string | null>(null)
+const selectedPaymentTransaction = ref<Transaction | null>(null)
+const paymentRemaining = ref(0)
+const paymentAmount = ref('')
+const paymentMethod = ref('cash')
+const paymentReference = ref('')
+const loadingPayments = ref(false)
+const savingPayment = ref(false)
 const error = ref('')
+const success = ref('')
+const paymentFingerprint = ref('')
+const paymentIdempotencyKey = ref('')
+const paymentMethods: Record<string, string> = {
+  cash: 'Espèces',
+  wave: 'Wave',
+  orange_money: 'Orange Money',
+  bank_transfer: 'Virement bancaire',
+  other: 'Autre',
+}
 const transactionLabel: Record<string, string> = {
   purchase: 'Achat',
   retail_sale: 'Vente détail',
@@ -70,6 +94,100 @@ function getAmountLabel(transaction: Transaction) {
     return `${xof(transaction.total_amount)} à décaisser`
   }
   return 'Sans complément'
+}
+
+function paymentDirection(transaction: Transaction): 'in' | 'out' {
+  return transaction.type === 'purchase' ||
+    (transaction.type === 'exchange' && transaction.balance_direction === 'shop_owes')
+    ? 'out'
+    : 'in'
+}
+
+async function startPayment(transaction: Transaction) {
+  const shopId = workspace.shopId
+  if (!shopId) return
+  selectedPaymentTransaction.value = transaction
+  paymentRemaining.value = 0
+  paymentAmount.value = ''
+  paymentMethod.value = 'cash'
+  paymentReference.value = ''
+  paymentFingerprint.value = ''
+  paymentIdempotencyKey.value = ''
+  loadingPayments.value = true
+  error.value = ''
+  success.value = ''
+  try {
+    const direction = paymentDirection(transaction)
+    const path = `/shops/${shopId}/transactions/${transaction.id}/payments`
+    const first = await api.get<Collection<Payment>>(path, {
+      params: { direction, per_page: 100 },
+    })
+    const lastPage = first.data.meta?.last_page ?? 1
+    const remainingPages = await Promise.all(
+      Array.from({ length: Math.max(0, lastPage - 1) }, (_, index) =>
+        api.get<Collection<Payment>>(path, {
+          params: { direction, per_page: 100, page: index + 2 },
+        }),
+      ),
+    )
+    const paidAmount = [first, ...remainingPages]
+      .flatMap((response) => response.data.data)
+      .reduce((sum, payment) => sum + payment.amount, 0)
+    paymentRemaining.value = Math.max(0, transaction.total_amount - paidAmount)
+    paymentAmount.value = String(paymentRemaining.value)
+    if (paymentRemaining.value === 0) {
+      selectedPaymentTransaction.value = null
+      await loadTransactions()
+    }
+  } catch (cause) {
+    selectedPaymentTransaction.value = null
+    error.value = errorMessage(cause, 'Impossible de lire le solde des règlements.')
+  } finally {
+    loadingPayments.value = false
+  }
+}
+
+async function submitPayment() {
+  const shopId = workspace.shopId
+  const transaction = selectedPaymentTransaction.value
+  const amount = Number(paymentAmount.value)
+  if (!shopId || !transaction || savingPayment.value) return
+  error.value = ''
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > paymentRemaining.value) {
+    error.value = `Le règlement doit être compris entre 1 et ${xof(paymentRemaining.value)}.`
+    return
+  }
+  const payload = {
+    amount,
+    method: paymentMethod.value,
+    ...(paymentReference.value.trim() ? { external_reference: paymentReference.value.trim() } : {}),
+  }
+  const fingerprint = JSON.stringify([transaction.id, payload])
+  if (fingerprint !== paymentFingerprint.value || !paymentIdempotencyKey.value) {
+    paymentFingerprint.value = fingerprint
+    paymentIdempotencyKey.value = globalThis.crypto.randomUUID()
+  }
+  const movement = paymentDirection(transaction) === 'in' ? 'encaissement' : 'décaissement'
+  if (!window.confirm(`Confirmer cet ${movement} de ${xof(amount)} ?`)) return
+
+  savingPayment.value = true
+  try {
+    await api.post(`/shops/${shopId}/transactions/${transaction.id}/payments`, payload, {
+      headers: { 'Idempotency-Key': paymentIdempotencyKey.value },
+    })
+    selectedPaymentTransaction.value = null
+    paymentFingerprint.value = ''
+    paymentIdempotencyKey.value = ''
+    success.value = 'Règlement enregistré.'
+    await loadTransactions()
+  } catch (cause) {
+    error.value = errorMessage(
+      cause,
+      'Impossible d’enregistrer le règlement. Vos saisies sont conservées.',
+    )
+  } finally {
+    savingPayment.value = false
+  }
 }
 
 async function loadTransactions() {
@@ -163,6 +281,7 @@ watch(() => workspace.shopId, loadTransactions, { immediate: true })
     <span>!</span>Sélectionnez une boutique active pour consulter ces données.
   </div>
   <div v-if="error" class="notice error-notice" role="alert"><span>!</span>{{ error }}</div>
+  <div v-if="success" class="notice success-notice" role="status"><span>✓</span>{{ success }}</div>
 
   <section class="content-panel">
     <div class="inventory-toolbar">
@@ -190,6 +309,7 @@ watch(() => workspace.shopId, loadTransactions, { immediate: true })
             <th>PAIEMENT</th>
             <th class="align-right">MONTANT</th>
             <th>REÇU</th>
+            <th>RÈGLEMENT</th>
           </tr>
         </thead>
         <tbody>
@@ -222,6 +342,18 @@ watch(() => workspace.shopId, loadTransactions, { immediate: true })
                 {{ receiptLoadingId === transaction.id ? 'Préparation…' : 'PDF ↓' }}
               </button>
             </td>
+            <td>
+              <button
+                v-if="transaction.payment_status !== 'paid' && transaction.total_amount > 0"
+                class="secondary-button"
+                type="button"
+                :disabled="loadingPayments"
+                @click="startPayment(transaction)"
+              >
+                Régler
+              </button>
+              <span v-else class="muted-cell">—</span>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -231,4 +363,63 @@ watch(() => workspace.shopId, loadTransactions, { immediate: true })
       <p>Vos achats, ventes et échanges apparaîtront ici après confirmation.</p>
     </div>
   </section>
+
+  <form
+    v-if="selectedPaymentTransaction"
+    class="content-panel purchase-context payment-form"
+    @submit.prevent="submitPayment"
+  >
+    <div class="purchase-section-heading">
+      <div>
+        <h2>
+          {{
+            paymentDirection(selectedPaymentTransaction) === 'in'
+              ? 'Encaisser un paiement'
+              : 'Enregistrer un décaissement'
+          }}
+        </h2>
+        <p>
+          Transaction {{ selectedPaymentTransaction.id.slice(0, 8).toUpperCase() }} · Solde restant
+          {{ xof(paymentRemaining) }}
+        </p>
+      </div>
+      <button class="secondary-button" type="button" @click="selectedPaymentTransaction = null">
+        Fermer
+      </button>
+    </div>
+    <div v-if="loadingPayments" class="loading-line"><i></i> Calcul du solde…</div>
+    <div v-else class="purchase-field-grid">
+      <label class="purchase-field">
+        <span>Montant (XOF)</span>
+        <input
+          v-model="paymentAmount"
+          type="number"
+          min="1"
+          :max="paymentRemaining"
+          step="1"
+          required
+        />
+      </label>
+      <label class="purchase-field">
+        <span>Mode de paiement</span>
+        <select v-model="paymentMethod">
+          <option v-for="(label, method) in paymentMethods" :key="method" :value="method">
+            {{ label }}
+          </option>
+        </select>
+      </label>
+      <label class="purchase-field">
+        <span>Référence externe <small>(facultatif)</small></span>
+        <input v-model="paymentReference" maxlength="160" />
+      </label>
+    </div>
+    <button
+      v-if="!loadingPayments"
+      class="primary-button"
+      type="submit"
+      :disabled="savingPayment || paymentRemaining === 0"
+    >
+      {{ savingPayment ? 'Enregistrement…' : 'Confirmer le règlement' }}
+    </button>
+  </form>
 </template>
