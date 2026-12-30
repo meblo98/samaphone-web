@@ -95,3 +95,9 @@
 
 - Réalisé sur `feature/supplier-management` : recherche, liste et création de fournisseurs partagés dans l’entreprise avec contact, téléphone, e-mail et adresse facultative.
 - Les validations et permissions viennent du endpoint Laravel; aucun champ d’identité supplémentaire n’est collecté.
+
+## Catalogue produits
+
+- Réalisé sur `feature/product-catalog` : liste/recherche, création de marques et modèles, puis création de variantes avec stockage, couleur, SKU et prix de gros indicatif.
+- Les variantes se chargent à la demande par modèle. Les formulaires d’achat, de vente en gros et d’échange peuvent ainsi sélectionner le catalogue sans exposer les coûts d’acquisition.
+- La désactivation/modification du catalogue n’a pas encore d’écran dédié.
