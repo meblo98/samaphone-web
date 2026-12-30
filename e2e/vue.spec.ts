@@ -38,3 +38,9 @@ test('protects exchange entry until a Sanctum session exists', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()
   await expect(page).toHaveURL(/next=\/echanges\/nouveau/)
 })
+
+test('protects transaction payments until a Sanctum session exists', async ({ page }) => {
+  await page.goto('/transactions')
+  await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()
+  await expect(page).toHaveURL(/next=\/transactions/)
+})

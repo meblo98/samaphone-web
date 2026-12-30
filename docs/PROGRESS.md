@@ -76,6 +76,7 @@
 - Réalisé sur `feature/payment-management` : depuis une créance, saisie d’un règlement partiel ou total, mode (espèces, Wave, Orange Money, virement ou autre) et référence externe facultative.
 - Chaque règlement utilise une clé `Idempotency-Key` conservée lors d’un retry identique; le serveur empêche les doublons et les dépassements et recalcule le reste dû.
 - Le formulaire exige une session en ligne et une confirmation explicite. L’intégration avec une passerelle d’opérateur n’est pas prévue dans ce MVP.
+- L’historique des transactions permet aussi d’enregistrer un encaissement ou un décaissement pour les achats fournisseurs et les échanges où la boutique doit payer; il calcule le solde depuis les règlements déjà enregistrés.
 
 ## Vente en gros
 
