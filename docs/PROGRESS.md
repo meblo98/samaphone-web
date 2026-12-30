@@ -45,3 +45,8 @@
 
 - Réalisé sur `feature/customer-management` : recherche, liste et création de fiches de particuliers/revendeurs par la route shop-scoped Laravel, avec états réseau et validation de formulaire.
 - Les filtres et la permission finale restent validés par l’API; aucune donnée d’identité supplémentaire n’est demandée.
+
+## Créances
+
+- Réalisé sur `feature/receivables` : liste shop-scoped filtrée par état, montants entiers XOF, client associé et échéance affichée en `Africa/Dakar`.
+- Les paiements ne sont pas encore saisissables depuis l’interface; le serveur reste seul responsable de recalculer le solde et l’état.
