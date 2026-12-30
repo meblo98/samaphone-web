@@ -30,6 +30,12 @@ const router = createRouter({
       meta: { title: 'Clients & revendeurs' },
     },
     {
+      path: '/fournisseurs',
+      name: 'suppliers',
+      component: () => import('@/views/SuppliersView.vue'),
+      meta: { title: 'Fournisseurs' },
+    },
+    {
       path: '/creances',
       name: 'receivables',
       component: () => import('@/views/ReceivablesView.vue'),

@@ -90,3 +90,8 @@
 - Le solde dynamique suit `sorties - reprises`; l’écran indique si le client doit payer, si la boutique doit payer, ou si aucun complément n’est dû.
 - Les IMEI repris sont normalisés et contrôlés par Luhn côté frontend, puis le serveur protège l’historique et confirme tous les mouvements de stock dans une transaction atomique.
 - Vitest couvre les trois sens du solde; Playwright couvre la garde de route. Les parcours authentifiés restent à vérifier avec API active.
+
+## Fournisseurs
+
+- Réalisé sur `feature/supplier-management` : recherche, liste et création de fournisseurs partagés dans l’entreprise avec contact, téléphone, e-mail et adresse facultative.
+- Les validations et permissions viennent du endpoint Laravel; aucun champ d’identité supplémentaire n’est collecté.
