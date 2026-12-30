@@ -70,3 +70,9 @@
 - Réalisé sur `feature/retail-sales` : recherche paginée des appareils `in_stock` par modèle ou IMEI, choix du client facultatif, prix, remise, échéance et confirmation en ligne avec idempotence.
 - Le backend verrouille et sort l’appareil atomiquement, calcule la marge depuis le coût figé et crée la créance. L’encaissement reste une action séparée depuis la créance.
 - TypeScript, lint, format, Vitest et build sont vérifiés; Playwright vérifie que la route de vente est protégée sans session. Le parcours authentifié reste à valider avec Laravel actif.
+
+## Paiements et créances
+
+- Réalisé sur `feature/payment-management` : depuis une créance, saisie d’un règlement partiel ou total, mode (espèces, Wave, Orange Money, virement ou autre) et référence externe facultative.
+- Chaque règlement utilise une clé `Idempotency-Key` conservée lors d’un retry identique; le serveur empêche les doublons et les dépassements et recalcule le reste dû.
+- Le formulaire exige une session en ligne et une confirmation explicite. L’intégration avec une passerelle d’opérateur n’est pas prévue dans ce MVP.
