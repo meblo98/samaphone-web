@@ -40,3 +40,8 @@
 
 - Réalisé sur `feature/inventory-management` : liste paginée shop-scoped, recherche modèle/IMEI, filtre de statut, IMEI actifs et libellés français des états; le coût d’acquisition n’est pas affiché dans cette vue.
 - Le formulaire d’achat et l’ajout direct d’appareil ne sont pas encore disponibles dans l’interface.
+
+## Clients et revendeurs
+
+- Réalisé sur `feature/customer-management` : recherche, liste et création de fiches de particuliers/revendeurs par la route shop-scoped Laravel, avec états réseau et validation de formulaire.
+- Les filtres et la permission finale restent validés par l’API; aucune donnée d’identité supplémentaire n’est demandée.
