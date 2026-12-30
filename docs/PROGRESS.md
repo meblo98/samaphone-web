@@ -113,3 +113,8 @@
 
 - Les routes `Équipe` et `Paramètres` indiquent explicitement les limites API actuelles. La page paramètres affiche les valeurs réelles de la boutique active en lecture seule.
 - L’API ne possède pas encore d’opérations d’invitation/employé ni de modification des paramètres; ces écrans ne prétendent donc pas gérer ces actions.
+
+## Intégration continue
+
+- Réalisé sur `feature/ci-cd` : workflow GitHub Actions frontend pour installation reproductible, audit npm, lint, TypeScript, format, tests unitaires, build et tests E2E Chromium.
+- Le workflow est déclenché sur push, pull request ou demande manuelle; il utilise les permissions de dépôt en lecture seule et annule les exécutions obsolètes de la même branche.
