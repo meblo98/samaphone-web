@@ -12,6 +12,12 @@ const router = createRouter({
       meta: { guestOnly: true, title: 'Connexion' },
     },
     {
+      path: '/inscription',
+      name: 'register',
+      component: () => import('@/views/RegisterView.vue'),
+      meta: { guestOnly: true, title: 'Créer mon espace' },
+    },
+    {
       path: '/',
       name: 'dashboard',
       component: () => import('@/views/HomeView.vue'),
@@ -84,9 +90,10 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
   await auth.bootstrap()
-  if (to.name !== 'login' && !auth.user) return { name: 'login', query: { next: to.fullPath } }
+  if (to.meta.guestOnly !== true && !auth.user)
+    return { name: 'login', query: { next: to.fullPath } }
   if (auth.user) await useWorkspaceStore().bootstrap(auth.user.tenants)
-  if (to.name === 'login' && auth.user) return { name: 'dashboard' }
+  if (to.meta.guestOnly === true && auth.user) return { name: 'dashboard' }
   return true
 })
 

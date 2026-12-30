@@ -25,6 +25,8 @@
 - Réalisé sur `feature/authentication` : client Axios same-origin avec cookies et XSRF, initialisation de session Sanctum, connexion/déconnexion, garde de navigation, sélection initiale du tenant et de la boutique autorisés par `/auth/me` et `/shops`; aucun token d’accès ne persiste dans `localStorage`.
 - E2E Chromium : la visite non authentifiée redirige vers l’écran de connexion français (1 test passé). Le login contre Laravel reste à valider avec une API active.
 - TypeScript, ESLint/Oxlint, Prettier, Vitest (1 test) et build passent.
+- Réalisé sur `feature/tenant-registration` : inscription du propriétaire, de l’entreprise et de la première boutique en une seule requête Laravel; la session Sanctum est créée immédiatement après inscription.
+- Le mot de passe est confirmé côté interface et reste vérifié par les règles backend; aucun jeton n’est conservé côté navigateur.
 
 ## Shell applicatif
 

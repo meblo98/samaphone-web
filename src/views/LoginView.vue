@@ -64,7 +64,7 @@ async function submit() {
       </button>
     </form>
     <p class="login-footnote">
-      En vous connectant, vous acceptez nos <a href="#conditions">conditions d’utilisation</a>.
+      Nouveau sur SamaPhone ? <RouterLink to="/inscription">Créer mon espace</RouterLink>
     </p>
   </div>
   <aside class="login-aside">

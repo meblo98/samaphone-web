@@ -9,7 +9,7 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const workspace = useWorkspaceStore()
-const isLogin = computed(() => route.name === 'login')
+const isLogin = computed(() => route.name === 'login' || route.name === 'register')
 const online = ref(navigator.onLine)
 const setOnline = () => {
   online.value = navigator.onLine
