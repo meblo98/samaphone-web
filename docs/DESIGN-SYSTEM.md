@@ -1,5 +1,7 @@
 # Système visuel
 
-L’interface est en français et vise une lecture rapide sur petit écran. Le vert profond `#087b4e` marque l’action principale, un fond gris vert discret soutient le contenu, et les statuts conservent un contraste distinct. Les cartes et tableaux ont des bordures sobres et une hiérarchie typographique compacte.
+L’interface est en français, mobile-first et conçue pour une consultation rapide en boutique. Le vert profond `#087b4e` marque les actions principales; un fond gris vert clair sépare le contenu des panneaux. Les titres, métadonnées, montants XOF, statuts et erreurs suivent une hiérarchie typographique compacte.
 
-Utiliser les composants et classes communs déjà présents avant d’ajouter une variante. Les boutons ont un état désactivé pendant l’envoi, les erreurs utilisent `role="alert"`, les icônes décoratives ne portent pas seules une action sans nom accessible.
+Les classes partagées du shell et des vues se trouvent dans `src/assets/main.css`. Réutiliser les boutons, champs, panneaux, badges et tableaux existants avant d’ajouter une variante. Les boutons de soumission affichent un état désactivé, les erreurs utilisent `role="alert"` et les éléments décoratifs ne remplacent pas un nom accessible.
+
+Sur petit écran, les tables restent défilables horizontalement et les actions principales passent au-dessus du contenu. Les montants utilisent les unités entières de l’API, formatées en XOF sans décimales.
