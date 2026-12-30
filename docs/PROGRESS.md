@@ -25,3 +25,8 @@
 - Réalisé sur `feature/authentication` : client Axios same-origin avec cookies et XSRF, initialisation de session Sanctum, connexion/déconnexion, garde de navigation, sélection initiale du tenant et de la boutique autorisés par `/auth/me` et `/shops`; aucun token d’accès ne persiste dans `localStorage`.
 - E2E Chromium : la visite non authentifiée redirige vers l’écran de connexion français (1 test passé). Le login contre Laravel reste à valider avec une API active.
 - TypeScript, ESLint/Oxlint, Prettier, Vitest (1 test) et build passent.
+
+## Shell applicatif
+
+- Réalisé sur `feature/app-layout` : navigation boutique, sélecteurs entreprise/boutique, menu mobile, état de connexion, profil et déconnexion; la liste de boutiques reste limitée à la membership du tenant renvoyée par Laravel.
+- Le shell inclut le statut PWA et les écrans de connexion séparés de l’espace authentifié.
