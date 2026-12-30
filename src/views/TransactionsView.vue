@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { api, errorMessage } from '@/lib/api'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -143,6 +143,9 @@ watch(() => workspace.shopId, loadTransactions, { immediate: true })
       <h1>Transactions</h1>
       <p class="page-subtitle">Consultez les achats, ventes, échanges et reçus.</p>
     </div>
+    <RouterLink class="primary-button" :to="{ name: 'purchase-create' }">
+      Nouvel achat <span class="plus">＋</span>
+    </RouterLink>
   </div>
 
   <div v-if="!workspace.activeShop" class="notice error-notice" role="status">

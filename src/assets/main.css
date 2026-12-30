@@ -527,6 +527,133 @@ h1 {
   background: white;
   box-shadow: 0 2px 4px #243c2d04;
 }
+.purchase-form {
+  display: grid;
+  gap: 14px;
+}
+.purchase-context,
+.purchase-items-panel,
+.customer-form {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+.purchase-section-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.purchase-section-heading h2,
+.customer-form h2 {
+  margin: 0;
+  color: #26352b;
+  font-size: 13px;
+  font-weight: 680;
+}
+.purchase-section-heading p {
+  margin: 4px 0 0;
+  color: #8e9a91;
+  font-size: 10px;
+}
+.purchase-field-grid,
+.customer-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.purchase-field,
+.customer-form-grid label {
+  display: grid;
+  gap: 6px;
+  color: #5e6b62;
+  font-size: 10px;
+  font-weight: 600;
+}
+.purchase-field small {
+  color: #98a49b;
+  font-weight: 400;
+}
+.purchase-field input,
+.purchase-field select,
+.purchase-field textarea,
+.customer-form-grid input,
+.customer-form-grid select {
+  width: 100%;
+  min-height: 37px;
+  padding: 8px 10px;
+  border: 1px solid #dfe8e1;
+  border-radius: 5px;
+  outline: none;
+  color: #35433a;
+  background: #fff;
+  font-size: 11px;
+}
+.purchase-field textarea {
+  min-height: 68px;
+  resize: vertical;
+}
+.purchase-field input:focus,
+.purchase-field select:focus,
+.purchase-field textarea:focus,
+.customer-form-grid input:focus,
+.customer-form-grid select:focus {
+  border-color: #56a77b;
+  box-shadow: 0 0 0 3px #16804f14;
+}
+.purchase-field select:disabled {
+  cursor: wait;
+  background: #f6f8f6;
+}
+.purchase-line {
+  position: relative;
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #e7ede8;
+  border-radius: 7px;
+}
+.purchase-line legend {
+  padding: 0 6px;
+  color: #24794d;
+  font-size: 10px;
+  font-weight: 700;
+}
+.remove-line-button {
+  justify-self: end;
+  padding: 5px 8px;
+  border: 1px solid #f0ded8;
+  border-radius: 4px;
+  color: #9c5e4a;
+  background: #fff9f7;
+  font-size: 9px;
+}
+.purchase-submit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid #e8eeea;
+  border-radius: 9px;
+  background: white;
+}
+.purchase-submit-bar > div {
+  display: grid;
+  gap: 3px;
+  color: #7e8b82;
+  font-size: 10px;
+}
+.purchase-submit-bar strong {
+  color: #1c2b21;
+  font-size: 17px;
+}
+.purchase-submit-bar small {
+  color: #9aa49d;
+  font-size: 9px;
+}
 .transactions-panel {
   overflow: hidden;
 }
@@ -1412,6 +1539,18 @@ tbody tr:hover {
   }
   .page-heading > .primary-button {
     align-self: stretch;
+  }
+  .purchase-field-grid,
+  .customer-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .purchase-section-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .purchase-submit-bar {
+    align-items: stretch;
+    flex-direction: column;
   }
   .metric-grid {
     grid-template-columns: 1fr;

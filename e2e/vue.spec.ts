@@ -8,3 +8,9 @@ test('redirects unauthenticated visitors to the French sign-in screen', async ({
   await expect(page.getByLabel('Adresse e-mail')).toBeVisible()
   await expect(page.getByRole('button', { name: /Se connecter/ })).toBeVisible()
 })
+
+test('protects purchase entry until a Sanctum session exists', async ({ page }) => {
+  await page.goto('/achats/nouveau')
+  await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()
+  await expect(page).toHaveURL(/next=\/achats\/nouveau/)
+})
