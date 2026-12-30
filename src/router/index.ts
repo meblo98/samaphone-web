@@ -48,6 +48,12 @@ const router = createRouter({
       meta: { title: 'Catalogue produits' },
     },
     {
+      path: '/boutiques',
+      name: 'shops',
+      component: () => import('@/views/ShopsView.vue'),
+      meta: { title: 'Boutiques' },
+    },
+    {
       path: '/creances',
       name: 'receivables',
       component: () => import('@/views/ReceivablesView.vue'),

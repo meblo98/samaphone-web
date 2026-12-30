@@ -702,6 +702,41 @@ h1 {
   color: #405047;
   font-size: 10px;
 }
+.shop-list {
+  display: grid;
+  gap: 10px;
+}
+.shop-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid #e8eeea;
+  border-radius: 8px;
+  background: white;
+}
+.large-shop-avatar {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+}
+.shop-card-copy {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.shop-card-copy strong {
+  color: #34433a;
+  font-size: 11px;
+}
+.shop-card-copy small {
+  overflow: hidden;
+  color: #8c988f;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .wholesale-cart {
   display: grid;
   gap: 10px;
