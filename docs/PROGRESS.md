@@ -35,3 +35,8 @@
 
 - Réalisé sur `feature/dashboard` : consommation des indicateurs XOF et des huit opérations récentes du endpoint shop-scoped, avec changement de boutique réactif, états de chargement et d’erreur en français.
 - Les ventes du jour, appareils en stock, créances et historique utilisent les valeurs calculées par Laravel.
+
+## Stock
+
+- Réalisé sur `feature/inventory-management` : liste paginée shop-scoped, recherche modèle/IMEI, filtre de statut, IMEI actifs et libellés français des états; le coût d’acquisition n’est pas affiché dans cette vue.
+- Le formulaire d’achat et l’ajout direct d’appareil ne sont pas encore disponibles dans l’interface.
