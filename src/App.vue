@@ -110,6 +110,9 @@ function changeShop(event: Event) {
       </nav>
       <p class="nav-label nav-label-lower">BOUTIQUE</p>
       <nav class="main-nav" aria-label="Outils boutique">
+        <RouterLink to="/boutiques" class="nav-link"
+          ><span class="nav-icon">▣</span> Boutiques</RouterLink
+        >
         <RouterLink to="/equipe" class="nav-link"
           ><span class="nav-icon">♧</span> Équipe</RouterLink
         >

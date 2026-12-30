@@ -64,3 +64,9 @@ test('protects product catalog until a Sanctum session exists', async ({ page })
   await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()
   await expect(page).toHaveURL(/next=\/catalogue/)
 })
+
+test('protects shop management until a Sanctum session exists', async ({ page }) => {
+  await page.goto('/boutiques')
+  await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()
+  await expect(page).toHaveURL(/next=\/boutiques/)
+})

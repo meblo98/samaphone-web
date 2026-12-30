@@ -10,6 +10,7 @@ export interface Shop {
   timezone: string
   currency: string
   is_active: boolean
+  created_at: string
 }
 
 const TENANT_KEY = 'samaphone.activeTenantId'

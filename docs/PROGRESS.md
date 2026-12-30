@@ -103,3 +103,8 @@
 - Réalisé sur `feature/product-catalog` : liste/recherche, création de marques et modèles, puis création de variantes avec stockage, couleur, SKU et prix de gros indicatif.
 - Les variantes se chargent à la demande par modèle. Les formulaires d’achat, de vente en gros et d’échange peuvent ainsi sélectionner le catalogue sans exposer les coûts d’acquisition.
 - La désactivation/modification du catalogue n’a pas encore d’écran dédié.
+
+## Boutiques
+
+- Réalisé sur `feature/shop-management` : consultation des boutiques du tenant actif et création d’une nouvelle boutique avec adresse facultative, fuseau `Africa/Dakar` et XOF.
+- Après création, la boutique devient le contexte actif; toute la liste reste renvoyée et filtrée par Laravel pour la membership du tenant.

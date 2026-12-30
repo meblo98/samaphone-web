@@ -4,7 +4,7 @@ Application Vue 3 / TypeScript mobile-first pour les vendeurs de téléphones au
 
 ## État
 
-Le frontend propose l’inscription du propriétaire avec son entreprise et sa première boutique, puis se connecte à l’API Laravel avec la session Sanctum. Il affiche le dashboard, le stock, les clients, fournisseurs, catalogue, créances, l’historique de transactions et les reçus PDF. Les achats multi-appareils, ventes au détail et en gros, échanges et règlements sont disponibles; l’équipe, les paramètres et les brouillons hors ligne restent à construire; voir [docs/PROGRESS.md](docs/PROGRESS.md).
+Le frontend propose l’inscription du propriétaire avec son entreprise et sa première boutique, la création d’autres boutiques, puis se connecte à l’API Laravel avec la session Sanctum. Il affiche le dashboard, le stock, les clients, fournisseurs, catalogue, créances, l’historique de transactions et les reçus PDF. Les achats multi-appareils, ventes au détail et en gros, échanges et règlements sont disponibles; l’équipe, les paramètres et les brouillons hors ligne restent à construire; voir [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Développement local
 
