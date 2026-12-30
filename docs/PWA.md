@@ -4,4 +4,6 @@
 
 Une nouvelle version demande confirmation avant rechargement pour éviter de perdre un formulaire. Les transactions financières doivent rester confirmées par le serveur.
 
+Le composant `PwaStatus` affiche le message de disponibilité hors ligne et demande une action explicite pour recharger une version mise à jour. Il ne lit ni n’enregistre de données de session.
+
 Le build Vite/PWA a été généré localement. L’installation, la mise à jour et l’usage hors ligne sur Android/iOS réels restent à vérifier sur appareils; aucun brouillon offline n’est encore implémenté.
