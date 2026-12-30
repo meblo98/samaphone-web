@@ -143,9 +143,14 @@ watch(() => workspace.shopId, loadTransactions, { immediate: true })
       <h1>Transactions</h1>
       <p class="page-subtitle">Consultez les achats, ventes, échanges et reçus.</p>
     </div>
-    <RouterLink class="primary-button" :to="{ name: 'purchase-create' }">
-      Nouvel achat <span class="plus">＋</span>
-    </RouterLink>
+    <div class="transaction-actions">
+      <RouterLink class="secondary-button" :to="{ name: 'purchase-create' }">
+        Nouvel achat <span>＋</span>
+      </RouterLink>
+      <RouterLink class="primary-button" :to="{ name: 'retail-sale-create' }">
+        Nouvelle vente <span class="plus">＋</span>
+      </RouterLink>
+    </div>
   </div>
 
   <div v-if="!workspace.activeShop" class="notice error-notice" role="status">

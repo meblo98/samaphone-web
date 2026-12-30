@@ -201,9 +201,11 @@ watch(() => workspace.shopId, loadDashboard, { immediate: true })
       <h2>Qu’allez-vous faire ?</h2>
     </div>
     <div class="quick-grid">
-      <RouterLink class="quick-card" to="/transactions"
+      <RouterLink class="quick-card" :to="{ name: 'retail-sale-create' }"
         ><span class="quick-symbol quick-sale">↗</span
-        ><span><strong>Voir les transactions</strong><small>Achats, ventes et échanges</small></span
+        ><span
+          ><strong>Nouvelle vente au détail</strong
+          ><small>Choisir un appareil par IMEI</small></span
         ><span class="quick-arrow">→</span></RouterLink
       ><RouterLink class="quick-card" to="/stock"
         ><span class="quick-symbol quick-stock">＋</span
@@ -212,6 +214,10 @@ watch(() => workspace.shopId, loadDashboard, { immediate: true })
       ><RouterLink class="quick-card" to="/clients"
         ><span class="quick-symbol quick-customer">♙</span
         ><span><strong>Nouveau client</strong><small>Particulier ou revendeur</small></span
+        ><span class="quick-arrow">→</span></RouterLink
+      ><RouterLink class="quick-card" to="/transactions"
+        ><span class="quick-symbol quick-sale">≡</span
+        ><span><strong>Historique</strong><small>Achats, ventes et échanges</small></span
         ><span class="quick-arrow">→</span></RouterLink
       >
     </div>
