@@ -1,0 +1,220 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { api, errorMessage } from '@/lib/api'
+import { useWorkspaceStore } from '@/stores/workspace'
+
+interface Transaction {
+  id: string
+  type: string
+  payment_status: string
+  balance_direction: string | null
+  counterparty_name: string | null
+  customer: { id: string; name: string } | null
+  supplier: { id: string; name: string } | null
+  total_amount: number
+  occurred_at: string
+}
+
+interface Collection<T> {
+  data: T[]
+}
+
+const route = useRoute()
+const workspace = useWorkspaceStore()
+const transactions = ref<Transaction[]>([])
+const typeFilter = ref(typeof route.query.type === 'string' ? route.query.type : '')
+const loading = ref(false)
+const receiptLoadingId = ref<string | null>(null)
+const error = ref('')
+const transactionLabel: Record<string, string> = {
+  purchase: 'Achat',
+  retail_sale: 'Vente détail',
+  wholesale_sale: 'Vente en gros',
+  exchange: 'Échange',
+}
+const xof = (value: number) =>
+  new Intl.NumberFormat('fr-SN', {
+    style: 'currency',
+    currency: 'XOF',
+    maximumFractionDigits: 0,
+  }).format(value)
+const dateLabel = (value: string) =>
+  new Intl.DateTimeFormat('fr-FR', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Africa/Dakar',
+  }).format(new Date(value))
+const visibleTransactions = computed(() =>
+  typeFilter.value
+    ? transactions.value.filter((transaction) => transaction.type === typeFilter.value)
+    : transactions.value,
+)
+
+function getCounterparty(transaction: Transaction) {
+  return (
+    transaction.customer?.name ||
+    transaction.supplier?.name ||
+    transaction.counterparty_name ||
+    'Client comptoir'
+  )
+}
+
+function getAmountLabel(transaction: Transaction) {
+  if (transaction.type !== 'exchange') return xof(transaction.total_amount)
+  if (transaction.balance_direction === 'customer_owes') {
+    return `${xof(transaction.total_amount)} à encaisser`
+  }
+  if (transaction.balance_direction === 'shop_owes') {
+    return `${xof(transaction.total_amount)} à décaisser`
+  }
+  return 'Sans complément'
+}
+
+async function loadTransactions() {
+  const shopId = workspace.shopId
+  if (!shopId) {
+    transactions.value = []
+    return
+  }
+  loading.value = true
+  error.value = ''
+  try {
+    const paths = ['purchases', 'sales/retail', 'sales/wholesale', 'exchanges']
+    const responses = await Promise.all(
+      paths.map((path) =>
+        api.get<Collection<Transaction>>(`/shops/${shopId}/${path}`, {
+          params: { per_page: 100 },
+        }),
+      ),
+    )
+    transactions.value = responses
+      .flatMap((response) => response.data.data)
+      .sort(
+        (left, right) =>
+          new Date(right.occurred_at).getTime() - new Date(left.occurred_at).getTime(),
+      )
+  } catch (cause) {
+    error.value = errorMessage(cause, 'Impossible de charger l’historique des transactions.')
+  } finally {
+    loading.value = false
+  }
+}
+
+async function downloadReceipt(transaction: Transaction) {
+  const shopId = workspace.shopId
+  if (!shopId) return
+  receiptLoadingId.value = transaction.id
+  error.value = ''
+  try {
+    const { data } = await api.get<Blob>(
+      `/shops/${shopId}/transactions/${transaction.id}/receipt`,
+      { responseType: 'blob' },
+    )
+    const url = URL.createObjectURL(data)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `samaphone-${transaction.id.slice(0, 8)}.pdf`
+    document.body.append(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (cause) {
+    error.value = errorMessage(cause, 'Impossible de télécharger le reçu.')
+  } finally {
+    receiptLoadingId.value = null
+  }
+}
+
+watch(
+  () => route.query.type,
+  (value) => {
+    typeFilter.value = typeof value === 'string' ? value : ''
+  },
+)
+watch(() => workspace.shopId, loadTransactions, { immediate: true })
+</script>
+
+<template>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ESPACE BOUTIQUE</p>
+      <h1>Transactions</h1>
+      <p class="page-subtitle">Consultez les achats, ventes, échanges et reçus.</p>
+    </div>
+  </div>
+
+  <div v-if="!workspace.activeShop" class="notice error-notice" role="status">
+    <span>!</span>Sélectionnez une boutique active pour consulter ces données.
+  </div>
+  <div v-if="error" class="notice error-notice" role="alert"><span>!</span>{{ error }}</div>
+
+  <section class="content-panel">
+    <div class="inventory-toolbar">
+      <label class="filter-select">
+        <span>Opération</span>
+        <select v-model="typeFilter">
+          <option value="">Toutes</option>
+          <option value="purchase">Achats</option>
+          <option value="retail_sale">Ventes détail</option>
+          <option value="wholesale_sale">Ventes en gros</option>
+          <option value="exchange">Échanges</option>
+        </select>
+        <span class="select-chevron" aria-hidden="true">⌄</span>
+      </label>
+    </div>
+    <div v-if="loading" class="loading-line"><i></i> Chargement de l’historique…</div>
+    <div v-else-if="visibleTransactions.length" class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>RÉFÉRENCE</th>
+            <th>OPÉRATION</th>
+            <th>CLIENT / FOURNISSEUR</th>
+            <th>DATE</th>
+            <th>PAIEMENT</th>
+            <th class="align-right">MONTANT</th>
+            <th>REÇU</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="transaction in visibleTransactions" :key="transaction.id">
+            <td class="reference-cell">{{ transaction.id.slice(0, 8).toUpperCase() }}</td>
+            <td>
+              <span class="type-pill">{{
+                transactionLabel[transaction.type] || transaction.type
+              }}</span>
+            </td>
+            <td>{{ getCounterparty(transaction) }}</td>
+            <td class="muted-cell">{{ dateLabel(transaction.occurred_at) }}</td>
+            <td>
+              {{
+                transaction.payment_status === 'paid'
+                  ? 'Réglé'
+                  : transaction.payment_status === 'partial'
+                    ? 'Partiel'
+                    : 'À régler'
+              }}
+            </td>
+            <td class="align-right amount-cell">{{ getAmountLabel(transaction) }}</td>
+            <td>
+              <button
+                class="secondary-button"
+                type="button"
+                :disabled="receiptLoadingId === transaction.id"
+                @click="downloadReceipt(transaction)"
+              >
+                {{ receiptLoadingId === transaction.id ? 'Préparation…' : 'PDF ↓' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div v-else-if="!loading" class="empty-state">
+      <span class="empty-icon">↗</span><strong>Aucune transaction pour le moment</strong>
+      <p>Vos achats, ventes et échanges apparaîtront ici après confirmation.</p>
+    </div>
+  </section>
+</template>

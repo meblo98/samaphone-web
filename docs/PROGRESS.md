@@ -50,3 +50,9 @@
 
 - Réalisé sur `feature/receivables` : liste shop-scoped filtrée par état, montants entiers XOF, client associé et échéance affichée en `Africa/Dakar`.
 - Les paiements ne sont pas encore saisissables depuis l’interface; le serveur reste seul responsable de recalculer le solde et l’état.
+
+## Historique des transactions
+
+- Réalisé sur `feature/transaction-history` : agrégation chronologique des achats, ventes détail, ventes en gros et échanges, filtre de type, état de paiement et téléchargement du reçu PDF protégé par l’API.
+- Un échange affiche le complément financier et le sens de règlement; la valeur des appareils ne remplace pas ce solde.
+- Limite backend/API actuelle : jusqu’aux 100 premiers résultats de chacun des quatre endpoints spécialisés; pagination globale et écran de détail restent à implémenter.
