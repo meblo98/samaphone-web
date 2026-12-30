@@ -588,6 +588,35 @@ h1 {
   background: #eaf6ed;
   font-size: 8px;
 }
+.form-hint {
+  margin: 0;
+  color: #87948b;
+  font-size: 9px;
+  line-height: 1.5;
+}
+.wholesale-cart {
+  display: grid;
+  gap: 10px;
+}
+.wholesale-cart-line {
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid #e7ede8;
+  border-radius: 7px;
+}
+.wholesale-cart-device {
+  display: grid;
+  gap: 4px;
+}
+.wholesale-cart-device strong {
+  color: #35443a;
+  font-size: 10px;
+}
+.wholesale-cart-device small {
+  color: #8f9b92;
+  font-size: 9px;
+}
 .purchase-context,
 .purchase-items-panel,
 .customer-form {

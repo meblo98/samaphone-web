@@ -76,3 +76,9 @@
 - Réalisé sur `feature/payment-management` : depuis une créance, saisie d’un règlement partiel ou total, mode (espèces, Wave, Orange Money, virement ou autre) et référence externe facultative.
 - Chaque règlement utilise une clé `Idempotency-Key` conservée lors d’un retry identique; le serveur empêche les doublons et les dépassements et recalcule le reste dû.
 - Le formulaire exige une session en ligne et une confirmation explicite. L’intégration avec une passerelle d’opérateur n’est pas prévue dans ce MVP.
+
+## Vente en gros
+
+- Réalisé sur `feature/wholesale-sales` : sélection multi-appareils paginée par IMEI/modèle, revendeur obligatoire, prix négocié et remise par appareil, échéance et notes.
+- Le prix grossiste indicatif du catalogue est prérempli quand l’API le fournit; l’utilisateur peut le négocier. Le serveur valide les droits de remise et confirme l’ensemble du panier atomiquement.
+- Vitest couvre le calcul XOF du panier; Playwright vérifie la protection de route sans session. Le test d’envoi authentifié attend un backend actif.
