@@ -535,9 +535,39 @@ h1 {
   display: grid;
   gap: 14px;
 }
+.exchange-form {
+  display: grid;
+  gap: 14px;
+}
+.exchange-balance-panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #dfeae1;
+  border-radius: 8px;
+  background: #f5faf6;
+}
+.exchange-balance-panel > div {
+  display: grid;
+  gap: 5px;
+}
+.exchange-balance-panel span {
+  color: #819087;
+  font-size: 9px;
+}
+.exchange-balance-panel strong {
+  color: #26382b;
+  font-size: 12px;
+}
+.exchange-balance-total {
+  padding-left: 12px;
+  border-left: 1px solid #d9e6dc;
+}
 .transaction-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .sale-search {
@@ -1643,6 +1673,15 @@ tbody tr:hover {
   .purchase-submit-bar {
     align-items: stretch;
     flex-direction: column;
+  }
+  .exchange-balance-panel {
+    grid-template-columns: 1fr;
+  }
+  .exchange-balance-total {
+    padding-top: 10px;
+    padding-left: 0;
+    border-top: 1px solid #d9e6dc;
+    border-left: 0;
   }
   .metric-grid {
     grid-template-columns: 1fr;
