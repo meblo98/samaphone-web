@@ -150,6 +150,9 @@ watch(() => workspace.shopId, loadTransactions, { immediate: true })
       <RouterLink class="secondary-button" :to="{ name: 'wholesale-sale-create' }">
         Vente en gros <span>＋</span>
       </RouterLink>
+      <RouterLink class="secondary-button" :to="{ name: 'exchange-create' }">
+        Nouvel échange <span>＋</span>
+      </RouterLink>
       <RouterLink class="primary-button" :to="{ name: 'retail-sale-create' }">
         Nouvelle vente <span class="plus">＋</span>
       </RouterLink>

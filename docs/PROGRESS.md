@@ -82,3 +82,10 @@
 - Réalisé sur `feature/wholesale-sales` : sélection multi-appareils paginée par IMEI/modèle, revendeur obligatoire, prix négocié et remise par appareil, échéance et notes.
 - Le prix grossiste indicatif du catalogue est prérempli quand l’API le fournit; l’utilisateur peut le négocier. Le serveur valide les droits de remise et confirme l’ensemble du panier atomiquement.
 - Vitest couvre le calcul XOF du panier; Playwright vérifie la protection de route sans session. Le test d’envoi authentifié attend un backend actif.
+
+## Échanges
+
+- Réalisé sur `feature/phone-exchange` : valeurs de reprise et de cession par appareil, plusieurs téléphones de chaque côté, client, IMEI, état, notes et échéance éventuelle.
+- Le solde dynamique suit `sorties - reprises`; l’écran indique si le client doit payer, si la boutique doit payer, ou si aucun complément n’est dû.
+- Les IMEI repris sont normalisés et contrôlés par Luhn côté frontend, puis le serveur protège l’historique et confirme tous les mouvements de stock dans une transaction atomique.
+- Vitest couvre les trois sens du solde; Playwright couvre la garde de route. Les parcours authentifiés restent à vérifier avec API active.
