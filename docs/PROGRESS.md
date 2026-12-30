@@ -108,3 +108,8 @@
 
 - Réalisé sur `feature/shop-management` : consultation des boutiques du tenant actif et création d’une nouvelle boutique avec adresse facultative, fuseau `Africa/Dakar` et XOF.
 - Après création, la boutique devient le contexte actif; toute la liste reste renvoyée et filtrée par Laravel pour la membership du tenant.
+
+## Équipe et paramètres
+
+- Les routes `Équipe` et `Paramètres` indiquent explicitement les limites API actuelles. La page paramètres affiche les valeurs réelles de la boutique active en lecture seule.
+- L’API ne possède pas encore d’opérations d’invitation/employé ni de modification des paramètres; ces écrans ne prétendent donc pas gérer ces actions.

@@ -54,6 +54,18 @@ const router = createRouter({
       meta: { title: 'Boutiques' },
     },
     {
+      path: '/equipe',
+      name: 'team',
+      component: () => import('@/views/WorkspaceInfoView.vue'),
+      meta: { title: 'Équipe', section: 'team' },
+    },
+    {
+      path: '/parametres',
+      name: 'settings',
+      component: () => import('@/views/WorkspaceInfoView.vue'),
+      meta: { title: 'Paramètres', section: 'settings' },
+    },
+    {
       path: '/creances',
       name: 'receivables',
       component: () => import('@/views/ReceivablesView.vue'),
