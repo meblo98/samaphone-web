@@ -19,3 +19,9 @@
 - `npm run lint`, `npm run type-check`, `npm run format`, `npm run test:unit -- --run`, `npm run build` : réussite.
 - `CI=1 npm run test:e2e -- --project=chromium --reporter=line` : 1 test E2E passé.
 - `npm audit --audit-level=moderate` : 0 vulnérabilité après l’override de dépendance vérifié par le build PWA; une nouvelle exécution après `npm ci` a échoué sur `ENOTFOUND registry.npmjs.org`.
+
+## Authentification
+
+- Réalisé sur `feature/authentication` : client Axios same-origin avec cookies et XSRF, initialisation de session Sanctum, connexion/déconnexion, garde de navigation, sélection initiale du tenant et de la boutique autorisés par `/auth/me` et `/shops`; aucun token d’accès ne persiste dans `localStorage`.
+- E2E Chromium : la visite non authentifiée redirige vers l’écran de connexion français (1 test passé). Le login contre Laravel reste à valider avec une API active.
+- TypeScript, ESLint/Oxlint, Prettier, Vitest (1 test) et build passent.
