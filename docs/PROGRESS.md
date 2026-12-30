@@ -1,0 +1,21 @@
+# Progression frontend
+
+## Phase 0 / fondations (terminée localement)
+
+- Réalisé : `npm create vue@latest` avec TypeScript, Vue Router, Pinia, Vitest, Playwright, ESLint, Prettier ; dépôt indépendant avec `main`, `develop` et `feature/project-configuration`.
+- Réalisé dans le code : shell responsive français, sélection du tenant et de la boutique, connexion Sanctum, dashboard, inventaire filtrable, liste/création de clients, créances, historique récent et téléchargement des reçus; manifeste/service worker et prompt d’update.
+- `npm install --no-audit --no-fund --fetch-retries=0 --fetch-timeout=30000` a réussi avec l’accès réseau; `package-lock.json` est versionné et `node_modules` reste ignoré.
+- Audit initial : 7 avis modérés provenaient de `glob`/`minimatch` dans les outils de test/build. L’outil de test inutilisé a été retiré et Workbox utilise un override `glob` 14.0.9 limité à son sous-arbre; `npm audit --audit-level=moderate` signale maintenant 0 vulnérabilité.
+- Vérifications : `npm run type-check`, `npm run lint`, `npm run format`, `npm run test:unit -- --run` (1 test), `npm run build` et Playwright Chromium (1 test) passent.
+- L’E2E nécessite l’accès réseau local pour Vite; après installation du binaire Chromium 1260, le parcours de redirection vers la connexion passe avec `CI=1`.
+- L’E2E ne démarre pas de backend Laravel; les parcours de session Sanctum réels restent à vérifier avec l’API en fonctionnement.
+- À faire : formulaires d’achat/vente/échange/paiement, historique complet et détail, gestion d’équipe/paramètres, tests métier et brouillons IndexedDB.
+
+## Commandes réelles
+
+- `npm create vue@latest ... -- --ts --router --pinia --vitest --playwright --eslint --prettier` : réussi.
+- Première tentative avec `--e2e playwright` : rejetée par create-vue ; aide consultée et option corrigée.
+- `npm install --offline --no-audit --no-fund` : échec initial `ENOTCACHED` pour `@playwright/test`; l’installation en ligne a ensuite réussi.
+- `npm run lint`, `npm run type-check`, `npm run format`, `npm run test:unit -- --run`, `npm run build` : réussite.
+- `CI=1 npm run test:e2e -- --project=chromium --reporter=line` : 1 test E2E passé.
+- `npm audit --audit-level=moderate` : 0 vulnérabilité après l’override de dépendance vérifié par le build PWA; une nouvelle exécution après `npm ci` a échoué sur `ENOTFOUND registry.npmjs.org`.
