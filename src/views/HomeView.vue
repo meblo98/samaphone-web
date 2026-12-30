@@ -56,6 +56,17 @@ const transactionLabel: Record<string, string> = {
   exchange: 'Échange',
 }
 
+function transactionAmountLabel(transaction: Snapshot['data']['recent_transactions'][number]) {
+  if (transaction.type !== 'exchange') return xof(transaction.total_amount)
+  if (transaction.balance_direction === 'customer_owes') {
+    return `${xof(transaction.total_amount)} à encaisser`
+  }
+  if (transaction.balance_direction === 'shop_owes') {
+    return `${xof(transaction.total_amount)} à décaisser`
+  }
+  return 'Sans complément'
+}
+
 async function loadDashboard() {
   const shopId = workspace.shopId
   snapshot.value = null
@@ -161,7 +172,7 @@ watch(() => workspace.shopId, loadDashboard, { immediate: true })
             <td>{{ item.counterparty_name || 'Client comptoir' }}</td>
             <td class="muted-cell">{{ dateLabel(item.occurred_at) }}</td>
             <td class="align-right amount-cell">
-              {{ xof(item.type === 'exchange' ? item.outgoing_amount : item.total_amount) }}
+              {{ transactionAmountLabel(item) }}
             </td>
             <td>
               <RouterLink

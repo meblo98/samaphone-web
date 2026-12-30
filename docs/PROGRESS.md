@@ -35,6 +35,7 @@
 
 - Réalisé sur `feature/dashboard` : consommation des indicateurs XOF et des huit opérations récentes du endpoint shop-scoped, avec changement de boutique réactif, états de chargement et d’erreur en français.
 - Les ventes du jour, appareils en stock, créances et historique utilisent les valeurs calculées par Laravel.
+- Les échanges présentent leur complément financier avec le sens de règlement, séparé de la valeur des appareils.
 
 ## Stock
 
