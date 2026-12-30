@@ -47,6 +47,12 @@ const router = createRouter({
       component: () => import('@/views/PurchaseCreateView.vue'),
       meta: { title: 'Nouvel achat' },
     },
+    {
+      path: '/ventes/nouvelle',
+      name: 'retail-sale-create',
+      component: () => import('@/views/RetailSaleCreateView.vue'),
+      meta: { title: 'Nouvelle vente au détail' },
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

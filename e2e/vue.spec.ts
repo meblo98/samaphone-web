@@ -14,3 +14,9 @@ test('protects purchase entry until a Sanctum session exists', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()
   await expect(page).toHaveURL(/next=\/achats\/nouveau/)
 })
+
+test('protects retail sale entry until a Sanctum session exists', async ({ page }) => {
+  await page.goto('/ventes/nouvelle')
+  await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()
+  await expect(page).toHaveURL(/next=\/ventes\/nouvelle/)
+})

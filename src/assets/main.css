@@ -531,6 +531,63 @@ h1 {
   display: grid;
   gap: 14px;
 }
+.sale-form {
+  display: grid;
+  gap: 14px;
+}
+.transaction-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sale-search {
+  max-width: none;
+}
+.sale-device-results {
+  display: grid;
+  gap: 8px;
+}
+.sale-device-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid #e6ede7;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.sale-device-choice:has(input:checked) {
+  border-color: #54a475;
+  background: #f5faf6;
+}
+.sale-device-choice input {
+  accent-color: #087b4e;
+}
+.sale-device-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.sale-device-copy strong {
+  overflow: hidden;
+  color: #35443a;
+  font-size: 10px;
+  text-overflow: ellipsis;
+}
+.sale-device-copy small {
+  overflow: hidden;
+  color: #8f9b92;
+  font-size: 9px;
+  text-overflow: ellipsis;
+}
+.sale-device-state {
+  padding: 4px 6px;
+  border-radius: 4px;
+  color: #277a4b;
+  background: #eaf6ed;
+  font-size: 8px;
+}
 .purchase-context,
 .purchase-items-panel,
 .customer-form {
@@ -1539,6 +1596,12 @@ tbody tr:hover {
   }
   .page-heading > .primary-button {
     align-self: stretch;
+  }
+  .transaction-actions {
+    width: 100%;
+  }
+  .transaction-actions > a {
+    flex: 1;
   }
   .purchase-field-grid,
   .customer-form-grid {

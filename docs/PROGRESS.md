@@ -64,3 +64,9 @@
 - Le formulaire normalise les séparateurs d’IMEI, vérifie le Luhn et envoie une clé `Idempotency-Key` stable lorsqu’un payload identique est retenté. Le serveur contrôle toujours l’unicité, le tenant et les permissions.
 - Chaque achat demande une confirmation en ligne; le paiement s’enregistre séparément. Les erreurs conservent la saisie.
 - Vitest couvre la normalisation et le checksum IMEI; Playwright couvre la protection de la route achat sans session. L’envoi réel reste à valider avec l’API active.
+
+## Vente au détail
+
+- Réalisé sur `feature/retail-sales` : recherche paginée des appareils `in_stock` par modèle ou IMEI, choix du client facultatif, prix, remise, échéance et confirmation en ligne avec idempotence.
+- Le backend verrouille et sort l’appareil atomiquement, calcule la marge depuis le coût figé et crée la créance. L’encaissement reste une action séparée depuis la créance.
+- TypeScript, lint, format, Vitest et build sont vérifiés; Playwright vérifie que la route de vente est protégée sans session. Le parcours authentifié reste à valider avec Laravel actif.
