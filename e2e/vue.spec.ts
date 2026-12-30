@@ -44,3 +44,9 @@ test('protects transaction payments until a Sanctum session exists', async ({ pa
   await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()
   await expect(page).toHaveURL(/next=\/transactions/)
 })
+
+test('protects supplier records until a Sanctum session exists', async ({ page }) => {
+  await page.goto('/fournisseurs')
+  await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()
+  await expect(page).toHaveURL(/next=\/fournisseurs/)
+})

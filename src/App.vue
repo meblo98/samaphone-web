@@ -95,6 +95,9 @@ function changeShop(event: Event) {
         <RouterLink to="/clients" class="nav-link"
           ><span class="nav-icon">♙</span> Clients & revendeurs</RouterLink
         >
+        <RouterLink to="/fournisseurs" class="nav-link"
+          ><span class="nav-icon">▣</span> Fournisseurs</RouterLink
+        >
         <RouterLink to="/transactions" class="nav-link"
           ><span class="nav-icon">↗</span> Transactions</RouterLink
         >
