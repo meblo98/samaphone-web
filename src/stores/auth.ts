@@ -25,11 +25,26 @@ export const useAuthStore = defineStore('auth', () => {
     ready.value = true
   }
 
+  async function register(attributes: {
+    name: string
+    email: string
+    password: string
+    password_confirmation: string
+    tenant_name: string
+    shop_name: string
+    shop_address: string | null
+  }) {
+    await startSpaSession()
+    const { data } = await api.post<{ data: User }>('/auth/register', attributes)
+    user.value = data.data
+    ready.value = true
+  }
+
   async function logout() {
     if (user.value) await api.post('/auth/logout')
     user.value = null
     ready.value = true
   }
 
-  return { user, ready, bootstrap, login, logout }
+  return { user, ready, bootstrap, login, register, logout }
 })

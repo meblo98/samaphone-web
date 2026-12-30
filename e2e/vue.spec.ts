@@ -9,6 +9,14 @@ test('redirects unauthenticated visitors to the French sign-in screen', async ({
   await expect(page.getByRole('button', { name: /Se connecter/ })).toBeVisible()
 })
 
+test('shows the tenant and first shop registration form to guests', async ({ page }) => {
+  await page.goto('/inscription')
+  await expect(page.getByRole('heading', { name: 'Votre espace professionnel.' })).toBeVisible()
+  await expect(page.getByLabel('Nom de l’entreprise')).toBeVisible()
+  await expect(page.getByLabel('Nom de la première boutique')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Créer mon espace/ })).toBeVisible()
+})
+
 test('protects purchase entry until a Sanctum session exists', async ({ page }) => {
   await page.goto('/achats/nouveau')
   await expect(page.getByRole('heading', { name: 'Ravi de vous revoir.' })).toBeVisible()

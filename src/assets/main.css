@@ -1353,6 +1353,27 @@ tbody tr:hover {
   justify-self: center;
   padding: 35px 0;
 }
+.register-card {
+  width: min(410px, calc(100% - 48px));
+  align-self: start;
+  padding: 20px 0 30px;
+}
+.register-card .login-brand {
+  margin-bottom: 28px;
+}
+.register-card .login-intro p {
+  margin-bottom: 14px;
+}
+.register-form {
+  gap: 5px;
+}
+.register-form label {
+  margin-top: 5px;
+}
+.register-form label small {
+  color: #97a39a;
+  font-weight: 400;
+}
 .login-brand {
   margin: 0 0 64px;
 }
@@ -1811,6 +1832,9 @@ tbody tr:hover {
   }
   .login-card {
     width: min(390px, calc(100% - 38px));
+    padding: 5px 0 20px;
+  }
+  .register-card {
     padding: 5px 0 20px;
   }
   .login-brand {
