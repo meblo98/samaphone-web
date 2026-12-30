@@ -30,3 +30,8 @@
 
 - Réalisé sur `feature/app-layout` : navigation boutique, sélecteurs entreprise/boutique, menu mobile, état de connexion, profil et déconnexion; la liste de boutiques reste limitée à la membership du tenant renvoyée par Laravel.
 - Le shell inclut le statut PWA et les écrans de connexion séparés de l’espace authentifié.
+
+## Tableau de bord
+
+- Réalisé sur `feature/dashboard` : consommation des indicateurs XOF et des huit opérations récentes du endpoint shop-scoped, avec changement de boutique réactif, états de chargement et d’erreur en français.
+- Les ventes du jour, appareils en stock, créances et historique utilisent les valeurs calculées par Laravel.
