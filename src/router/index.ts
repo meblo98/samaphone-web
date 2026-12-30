@@ -23,6 +23,12 @@ const router = createRouter({
       component: () => import('@/views/InventoryView.vue'),
       meta: { title: 'Stock' },
     },
+    {
+      path: '/clients',
+      name: 'customers',
+      component: () => import('@/views/CustomersView.vue'),
+      meta: { title: 'Clients & revendeurs' },
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
