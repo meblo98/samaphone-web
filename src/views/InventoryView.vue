@@ -94,8 +94,8 @@ watch(
       </h1>
       <p class="page-subtitle">Chaque appareil suivi individuellement grâce à son IMEI.</p>
     </div>
-    <RouterLink class="primary-button" :to="{ name: 'transactions', query: { type: 'purchase' } }">
-      Voir les achats <span class="plus">→</span>
+    <RouterLink class="primary-button" :to="{ name: 'purchase-create' }">
+      Enregistrer un achat <span class="plus">＋</span>
     </RouterLink>
   </div>
   <section class="content-panel inventory-panel">
@@ -195,8 +195,8 @@ watch(
       <RouterLink
         v-if="!query && !status"
         class="secondary-button"
-        :to="{ name: 'transactions', query: { type: 'purchase' } }"
-        >Voir les achats <span>→</span></RouterLink
+        :to="{ name: 'purchase-create' }"
+        >Enregistrer un achat <span>→</span></RouterLink
       >
     </div>
     <footer class="table-footer">

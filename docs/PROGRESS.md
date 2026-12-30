@@ -57,3 +57,10 @@
 - Réalisé sur `feature/transaction-history` : agrégation chronologique des achats, ventes détail, ventes en gros et échanges, filtre de type, état de paiement et téléchargement du reçu PDF protégé par l’API.
 - Un échange affiche le complément financier et le sens de règlement; la valeur des appareils ne remplace pas ce solde.
 - Limite backend/API actuelle : jusqu’aux 100 premiers résultats de chacun des quatre endpoints spécialisés; pagination globale et écran de détail restent à implémenter.
+
+## Achats
+
+- Réalisé sur `feature/purchase-management` : achat confirmé à plusieurs appareils physiques, fournisseur ou particulier, catalogue/variante, état, coût XOF, un ou deux IMEI et notes.
+- Le formulaire normalise les séparateurs d’IMEI, vérifie le Luhn et envoie une clé `Idempotency-Key` stable lorsqu’un payload identique est retenté. Le serveur contrôle toujours l’unicité, le tenant et les permissions.
+- Chaque achat demande une confirmation en ligne; le paiement s’enregistre séparément. Les erreurs conservent la saisie.
+- Vitest couvre la normalisation et le checksum IMEI; Playwright couvre la protection de la route achat sans session. L’envoi réel reste à valider avec l’API active.

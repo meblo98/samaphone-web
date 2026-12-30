@@ -41,6 +41,12 @@ const router = createRouter({
       component: () => import('@/views/TransactionsView.vue'),
       meta: { title: 'Transactions' },
     },
+    {
+      path: '/achats/nouveau',
+      name: 'purchase-create',
+      component: () => import('@/views/PurchaseCreateView.vue'),
+      meta: { title: 'Nouvel achat' },
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
