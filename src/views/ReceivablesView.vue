@@ -20,8 +20,23 @@ interface Collection<T> {
 const workspace = useWorkspaceStore()
 const receivables = ref<Receivable[]>([])
 const statusFilter = ref('open')
+const selectedReceivableId = ref('')
+const paymentAmount = ref('')
+const paymentMethod = ref('cash')
+const externalReference = ref('')
 const loading = ref(false)
+const savingPayment = ref(false)
 const error = ref('')
+const success = ref('')
+const paymentFingerprint = ref('')
+const paymentIdempotencyKey = ref('')
+const paymentMethods: Record<string, string> = {
+  cash: 'Espèces',
+  wave: 'Wave',
+  orange_money: 'Orange Money',
+  bank_transfer: 'Virement bancaire',
+  other: 'Autre',
+}
 const transactionLabel: Record<string, string> = {
   purchase: 'Achat',
   retail_sale: 'Vente détail',
@@ -57,10 +72,74 @@ async function loadReceivables() {
       params: { status: statusFilter.value || undefined, per_page: 100 },
     })
     receivables.value = data.data
+    if (!data.data.some((item) => item.id === selectedReceivableId.value)) {
+      selectedReceivableId.value = ''
+    }
   } catch (cause) {
     error.value = errorMessage(cause, 'Impossible de charger les créances.')
   } finally {
     loading.value = false
+  }
+}
+
+function startPayment(item: Receivable) {
+  selectedReceivableId.value = item.id
+  paymentAmount.value = String(item.outstanding_amount)
+  paymentMethod.value = 'cash'
+  externalReference.value = ''
+  paymentFingerprint.value = ''
+  paymentIdempotencyKey.value = ''
+  error.value = ''
+  success.value = ''
+}
+
+function makeIdempotencyKey() {
+  return globalThis.crypto.randomUUID()
+}
+
+async function submitPayment() {
+  const shopId = workspace.shopId
+  const item = receivables.value.find((receivable) => receivable.id === selectedReceivableId.value)
+  const amount = Number(paymentAmount.value)
+  if (!shopId || !item || savingPayment.value) return
+  error.value = ''
+  success.value = ''
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > item.outstanding_amount) {
+    error.value = 'Le règlement doit être un montant entier compris entre 1 et le reste dû.'
+    return
+  }
+
+  const payload = {
+    amount,
+    method: paymentMethod.value,
+    ...(externalReference.value.trim()
+      ? { external_reference: externalReference.value.trim() }
+      : {}),
+  }
+  const fingerprint = JSON.stringify([item.transaction.id, payload])
+  if (fingerprint !== paymentFingerprint.value || !paymentIdempotencyKey.value) {
+    paymentFingerprint.value = fingerprint
+    paymentIdempotencyKey.value = makeIdempotencyKey()
+  }
+  if (!window.confirm(`Enregistrer le règlement de ${xof(amount)} ?`)) return
+
+  savingPayment.value = true
+  try {
+    await api.post(`/shops/${shopId}/transactions/${item.transaction.id}/payments`, payload, {
+      headers: { 'Idempotency-Key': paymentIdempotencyKey.value },
+    })
+    selectedReceivableId.value = ''
+    paymentFingerprint.value = ''
+    paymentIdempotencyKey.value = ''
+    success.value = 'Règlement enregistré.'
+    await loadReceivables()
+  } catch (cause) {
+    error.value = errorMessage(
+      cause,
+      'Impossible d’enregistrer le règlement. Vos saisies sont conservées.',
+    )
+  } finally {
+    savingPayment.value = false
   }
 }
 
@@ -80,6 +159,7 @@ watch([() => workspace.shopId, statusFilter], loadReceivables, { immediate: true
     <span>!</span>Sélectionnez une boutique active pour consulter ces données.
   </div>
   <div v-if="error" class="notice error-notice" role="alert"><span>!</span>{{ error }}</div>
+  <div v-if="success" class="notice success-notice" role="status"><span>✓</span>{{ success }}</div>
 
   <section class="content-panel">
     <div class="inventory-toolbar">
@@ -104,6 +184,7 @@ watch([() => workspace.shopId, statusFilter], loadReceivables, { immediate: true
             <th>RESTE DÛ</th>
             <th>ÉCHÉANCE</th>
             <th>STATUT</th>
+            <th>RÈGLEMENT</th>
           </tr>
         </thead>
         <tbody>
@@ -124,6 +205,17 @@ watch([() => workspace.shopId, statusFilter], loadReceivables, { immediate: true
                 >{{ item.status === 'open' ? 'À régler' : 'Réglée' }}</span
               >
             </td>
+            <td>
+              <button
+                v-if="item.status === 'open'"
+                class="secondary-button"
+                type="button"
+                @click="startPayment(item)"
+              >
+                Ajouter un règlement
+              </button>
+              <span v-else class="muted-cell">Complet</span>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -133,4 +225,55 @@ watch([() => workspace.shopId, statusFilter], loadReceivables, { immediate: true
       <p>Les montants dus après une vente apparaîtront ici.</p>
     </div>
   </section>
+
+  <form
+    v-if="selectedReceivableId"
+    class="content-panel purchase-context payment-form"
+    @submit.prevent="submitPayment"
+  >
+    <div class="purchase-section-heading">
+      <div>
+        <h2>Enregistrer un règlement</h2>
+        <p>
+          {{
+            receivables.find((item) => item.id === selectedReceivableId)?.customer?.name ||
+            'Client comptoir'
+          }}
+        </p>
+      </div>
+      <button class="secondary-button" type="button" @click="selectedReceivableId = ''">
+        Fermer
+      </button>
+    </div>
+    <div class="purchase-field-grid">
+      <label class="purchase-field">
+        <span>Montant reçu (XOF)</span>
+        <input
+          v-model="paymentAmount"
+          type="number"
+          min="1"
+          :max="
+            receivables.find((item) => item.id === selectedReceivableId)?.outstanding_amount || 0
+          "
+          step="1"
+          required
+        />
+      </label>
+      <label class="purchase-field">
+        <span>Mode de paiement</span>
+        <select v-model="paymentMethod">
+          <option v-for="(label, method) in paymentMethods" :key="method" :value="method">
+            {{ label }}
+          </option>
+        </select>
+      </label>
+      <label class="purchase-field">
+        <span>Référence externe <small>(facultatif)</small></span>
+        <input v-model="externalReference" maxlength="160" />
+      </label>
+    </div>
+    <button class="primary-button" type="submit" :disabled="savingPayment">
+      {{ savingPayment ? 'Enregistrement…' : 'Enregistrer le règlement' }}
+    </button>
+  </form>
 </template>
