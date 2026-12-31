@@ -111,8 +111,11 @@
 
 ## Équipe et paramètres
 
-- Les routes `Équipe` et `Paramètres` indiquent explicitement les limites API actuelles. La page paramètres affiche les valeurs réelles de la boutique active en lecture seule.
-- L’API ne possède pas encore d’opérations d’invitation/employé ni de modification des paramètres; ces écrans ne prétendent donc pas gérer ces actions.
+- Réalisé localement sur `feature/employee-invitations` : création d’invitations à un rôle de boutique, sélection multi-boutiques, suivi de statut, renvoi/révocation et acceptation du lien e-mail. L’acceptation crée un compte si nécessaire et ouvre une session Laravel.
+- Cette interface dépend des routes de la branche API `feature/employee-invitations`. Les branches web/API sont distinctes et locales; l’envoi d’e-mail et l’acceptation avec une session Laravel restent à vérifier ensemble.
+- Vérifications de cette branche : `npm run type-check`, `npm run lint`, `npm run format`, `npm run test:unit -- --run` (5 fichiers, 9 tests) et `npm run build` passent.
+- Playwright reste bloqué par `listen EPERM` lors du démarrage du serveur local sur le port 4173 dans cet environnement.
+- Les paramètres restent en lecture seule sur `develop`; leur interface connectée se trouve sur la branche web `feature/shop-settings` et dépend de la branche API de même nom.
 
 ## Intégration continue
 

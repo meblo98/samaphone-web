@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { api, startSpaSession, type User } from '@/lib/api'
+import { invitationAcceptancePayload } from '@/lib/invitations'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null)
@@ -40,11 +41,24 @@ export const useAuthStore = defineStore('auth', () => {
     ready.value = true
   }
 
+  async function acceptInvitation(
+    token: string,
+    name: string,
+    password: string,
+    passwordConfirmation: string,
+  ) {
+    await startSpaSession()
+    const payload = invitationAcceptancePayload(token, name, password, passwordConfirmation)
+    const { data } = await api.post<{ data: User }>('/employee-invitations/accept', payload)
+    user.value = data.data
+    ready.value = true
+  }
+
   async function logout() {
     if (user.value) await api.post('/auth/logout')
     user.value = null
     ready.value = true
   }
 
-  return { user, ready, bootstrap, login, register, logout }
+  return { user, ready, bootstrap, login, register, acceptInvitation, logout }
 })
