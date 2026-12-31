@@ -80,6 +80,13 @@
 - Le formulaire exige une session en ligne et une confirmation explicite. L’intégration avec une passerelle d’opérateur n’est pas prévue dans ce MVP.
 - L’historique des transactions permet aussi d’enregistrer un encaissement ou un décaissement pour les achats fournisseurs et les échanges où la boutique doit payer; il calcule le solde depuis les règlements déjà enregistrés.
 
+## Remboursements
+
+- Réalisé localement sur `feature/refund-management` : l’historique expose le remboursement des ventes confirmées, calcule le net encaissé depuis les paiements et remboursements, et garde la saisie après une erreur.
+- Le formulaire exige un motif et une confirmation, accepte un remboursement partiel, reprend le solde de paiement actualisé et envoie une clé `Idempotency-Key` stable pour un retry identique.
+- La permission et la limite financière restent imposées par Laravel. Cette interface dépend de l’endpoint de la branche API `feature/refund-management`; le parcours intégré reste à vérifier.
+- Un test unitaire couvre le calcul du montant remboursable. TypeScript, lint, format, build et Vitest passent sur la branche (5 fichiers, 9 tests au total).
+
 ## Vente en gros
 
 - Réalisé sur `feature/wholesale-sales` : sélection multi-appareils paginée par IMEI/modèle, revendeur obligatoire, prix négocié et remise par appareil, échéance et notes.
