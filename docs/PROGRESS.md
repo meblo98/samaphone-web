@@ -118,3 +118,8 @@
 
 - Réalisé sur `feature/ci-cd` : workflow GitHub Actions frontend pour installation reproductible, audit npm, lint, TypeScript, format, tests unitaires, build et tests E2E Chromium.
 - Le workflow est déclenché sur push, pull request ou demande manuelle; il utilise les permissions de dépôt en lecture seule et annule les exécutions obsolètes de la même branche.
+
+## Correctif dépendance glob
+
+- Réalisé sur `security/workbox-glob` : npm audit a signalé `glob` dans la chaîne `vite-plugin-pwa` → `workbox-build`. L’override Workbox passe à `^15.0.5`, version corrigée sans downgrade majeur de Vite PWA.
+- Après `npm ci`, l’audit signale 0 vulnérabilité; lint, TypeScript, format, Vitest (6), build et Playwright Chromium (13) passent. Playwright reste limité aux vues non authentifiées tant que Laravel ne tourne pas.
