@@ -18,6 +18,12 @@ const router = createRouter({
       meta: { guestOnly: true, title: 'Créer mon espace' },
     },
     {
+      path: '/invite/accept',
+      name: 'invitation-accept',
+      component: () => import('@/views/AcceptInvitationView.vue'),
+      meta: { invitationAccept: true, title: 'Invitation SamaPhone Pro' },
+    },
+    {
       path: '/',
       name: 'dashboard',
       component: () => import('@/views/HomeView.vue'),
@@ -56,8 +62,8 @@ const router = createRouter({
     {
       path: '/equipe',
       name: 'team',
-      component: () => import('@/views/WorkspaceInfoView.vue'),
-      meta: { title: 'Équipe', section: 'team' },
+      component: () => import('@/views/TeamView.vue'),
+      meta: { title: 'Équipe' },
     },
     {
       path: '/parametres',
@@ -106,6 +112,7 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
+  if (to.meta.invitationAccept === true) return true
   const auth = useAuthStore()
   await auth.bootstrap()
   if (to.meta.guestOnly !== true && !auth.user)
