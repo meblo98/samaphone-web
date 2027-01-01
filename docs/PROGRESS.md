@@ -86,6 +86,7 @@
 - Le formulaire exige un motif et une confirmation, accepte un remboursement partiel, reprend le solde de paiement actualisé et envoie une clé `Idempotency-Key` stable pour un retry identique.
 - La permission et la limite financière restent imposées par Laravel. Cette interface dépend de l’endpoint de la branche API `feature/refund-management`; le parcours intégré reste à vérifier.
 - Un test unitaire couvre le calcul du montant remboursable. TypeScript, lint, format, build et Vitest passent sur la branche (5 fichiers, 9 tests au total).
+- Playwright Chromium passe hors sandbox (13 tests) avec `CI=1 npm run test:e2e -- --project=chromium --reporter=line`.
 
 ## Vente en gros
 
