@@ -112,10 +112,9 @@
 ## Équipe et paramètres
 
 - Réalisé localement sur `feature/shop-settings` : formulaire shop-scoped pour les coordonnées, identifiants d’entreprise, préfixe de reçu, garantie par défaut, moyens de paiement et pied de reçu; le logo privé se charge avec la session et peut être ajouté ou supprimé.
-- Cette interface dépend des routes de paramètres et de logo de la branche API `feature/shop-settings`. Les branches web/API sont distinctes et locales; le parcours intégré reste à valider une fois l’API branchée et démarrée.
-- Les validations exécutées sur cette branche : `npm run type-check`, `npm run lint`, `npm run format`, `npm run test:unit -- --run` (6 tests), et `npm run build`.
-- Playwright n’a pas démarré dans cet environnement : le serveur Vite Preview a reçu `listen EPERM` sur `127.0.0.1:4173`. Les tests E2E nécessitent un environnement qui autorise l’écoute locale.
-- L’écran Équipe reste en attente de l’intégration frontend des invitations; l’API correspondante est disponible sur une branche API séparée.
+- Cette interface dépend des routes de paramètres et de logo de la branche API `feature/shop-settings` (PR #1); le parcours authentifié avec les deux dépôts reste à valider.
+- Les validations exécutées sur cette branche : TypeScript, lint, format, Vitest (4 fichiers, 6 tests), build et Playwright Chromium (13 tests) passent. Playwright a été lancé hors sandbox pour autoriser l’écoute locale.
+- L’interface Équipe et l’acceptation des invitations sont réalisées sur la branche web `feature/employee-invitations`, liée à l’API (PR #2).
 
 ## Intégration continue
 
