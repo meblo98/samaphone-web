@@ -2,11 +2,13 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { api, errorMessage } from '@/lib/api'
+import { refundableAmount } from '@/lib/refunds'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 interface Transaction {
   id: string
   type: string
+  status?: string
   payment_status: string
   balance_direction: string | null
   counterparty_name: string | null
@@ -20,6 +22,7 @@ interface Payment {
   id: string
   direction: 'in' | 'out'
   amount: number
+  kind?: string
 }
 
 interface Collection<T> {
@@ -40,6 +43,16 @@ const paymentMethod = ref('cash')
 const paymentReference = ref('')
 const loadingPayments = ref(false)
 const savingPayment = ref(false)
+const selectedRefundTransaction = ref<Transaction | null>(null)
+const refundRemaining = ref(0)
+const refundAmount = ref('')
+const refundMethod = ref('cash')
+const refundReason = ref('')
+const refundReference = ref('')
+const loadingRefunds = ref(false)
+const savingRefund = ref(false)
+const refundFingerprint = ref('')
+const refundIdempotencyKey = ref('')
 const error = ref('')
 const success = ref('')
 const paymentFingerprint = ref('')
@@ -190,6 +203,102 @@ async function submitPayment() {
   }
 }
 
+function canRefund(transaction: Transaction) {
+  return (
+    ['retail_sale', 'wholesale_sale'].includes(transaction.type) &&
+    transaction.status === 'confirmed' &&
+    transaction.payment_status !== 'unpaid'
+  )
+}
+
+async function startRefund(transaction: Transaction) {
+  const shopId = workspace.shopId
+  if (!shopId || !canRefund(transaction)) return
+  selectedPaymentTransaction.value = null
+  selectedRefundTransaction.value = transaction
+  refundRemaining.value = 0
+  refundAmount.value = ''
+  refundMethod.value = 'cash'
+  refundReason.value = ''
+  refundReference.value = ''
+  refundFingerprint.value = ''
+  refundIdempotencyKey.value = ''
+  loadingRefunds.value = true
+  error.value = ''
+  success.value = ''
+  try {
+    const path = `/shops/${shopId}/transactions/${transaction.id}/payments`
+    const first = await api.get<Collection<Payment>>(path, { params: { per_page: 100 } })
+    const lastPage = first.data.meta?.last_page ?? 1
+    const remainingPages = await Promise.all(
+      Array.from({ length: Math.max(0, lastPage - 1) }, (_, index) =>
+        api.get<Collection<Payment>>(path, { params: { per_page: 100, page: index + 2 } }),
+      ),
+    )
+    const payments = [first, ...remainingPages].flatMap((response) => response.data.data)
+    refundRemaining.value = refundableAmount(payments)
+    if (refundRemaining.value === 0) {
+      selectedRefundTransaction.value = null
+      error.value = 'Aucun montant net encaissé ne peut être remboursé pour cette vente.'
+      return
+    }
+    refundAmount.value = String(refundRemaining.value)
+  } catch (cause) {
+    selectedRefundTransaction.value = null
+    error.value = errorMessage(cause, 'Impossible de calculer le montant remboursable.')
+  } finally {
+    loadingRefunds.value = false
+  }
+}
+
+async function submitRefund() {
+  const shopId = workspace.shopId
+  const transaction = selectedRefundTransaction.value
+  const amount = Number(refundAmount.value)
+  const reason = refundReason.value.trim()
+  if (!shopId || !transaction || savingRefund.value) return
+  error.value = ''
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > refundRemaining.value) {
+    error.value = `Le remboursement doit être compris entre 1 et ${xof(refundRemaining.value)}.`
+    return
+  }
+  if (reason.length < 3) {
+    error.value = 'Précisez le motif du remboursement (3 caractères minimum).'
+    return
+  }
+  const payload = {
+    amount,
+    method: refundMethod.value,
+    reason,
+    ...(refundReference.value.trim() ? { external_reference: refundReference.value.trim() } : {}),
+  }
+  const fingerprint = JSON.stringify([transaction.id, payload])
+  if (fingerprint !== refundFingerprint.value || !refundIdempotencyKey.value) {
+    refundFingerprint.value = fingerprint
+    refundIdempotencyKey.value = globalThis.crypto.randomUUID()
+  }
+  if (!window.confirm(`Confirmer le remboursement de ${xof(amount)} ?`)) return
+
+  savingRefund.value = true
+  try {
+    await api.post(`/shops/${shopId}/transactions/${transaction.id}/refunds`, payload, {
+      headers: { 'Idempotency-Key': refundIdempotencyKey.value },
+    })
+    selectedRefundTransaction.value = null
+    refundFingerprint.value = ''
+    refundIdempotencyKey.value = ''
+    success.value = `Remboursement de ${xof(amount)} enregistré.`
+    await loadTransactions()
+  } catch (cause) {
+    error.value = errorMessage(
+      cause,
+      'Impossible d’enregistrer le remboursement. Vos saisies sont conservées.',
+    )
+  } finally {
+    savingRefund.value = false
+  }
+}
+
 async function loadTransactions() {
   const shopId = workspace.shopId
   if (!shopId) {
@@ -307,6 +416,7 @@ watch(() => workspace.shopId, loadTransactions, { immediate: true })
             <th>CLIENT / FOURNISSEUR</th>
             <th>DATE</th>
             <th>PAIEMENT</th>
+            <th>REMBOURSEMENT</th>
             <th class="align-right">MONTANT</th>
             <th>REÇU</th>
             <th>RÈGLEMENT</th>
@@ -330,6 +440,18 @@ watch(() => workspace.shopId, loadTransactions, { immediate: true })
                     ? 'Partiel'
                     : 'À régler'
               }}
+            </td>
+            <td>
+              <button
+                v-if="canRefund(transaction)"
+                class="secondary-button"
+                type="button"
+                :disabled="loadingRefunds || savingRefund"
+                @click="startRefund(transaction)"
+              >
+                Rembourser
+              </button>
+              <span v-else class="muted-cell">—</span>
             </td>
             <td class="align-right amount-cell">{{ getAmountLabel(transaction) }}</td>
             <td>
@@ -421,5 +543,63 @@ watch(() => workspace.shopId, loadTransactions, { immediate: true })
     >
       {{ savingPayment ? 'Enregistrement…' : 'Confirmer le règlement' }}
     </button>
+  </form>
+
+  <form
+    v-if="selectedRefundTransaction"
+    class="content-panel purchase-context payment-form"
+    @submit.prevent="submitRefund"
+  >
+    <div class="purchase-section-heading">
+      <div>
+        <h2>Rembourser une vente</h2>
+        <p>
+          Transaction {{ selectedRefundTransaction.id.slice(0, 8).toUpperCase() }} · Montant net
+          encaissé {{ xof(refundRemaining) }}
+        </p>
+      </div>
+      <button class="secondary-button" type="button" @click="selectedRefundTransaction = null">
+        Fermer
+      </button>
+    </div>
+    <div v-if="loadingRefunds" class="loading-line"><i></i> Calcul du montant encaissé…</div>
+    <template v-else>
+      <div class="purchase-field-grid">
+        <label class="purchase-field">
+          <span>Montant à rembourser (XOF)</span>
+          <input
+            v-model="refundAmount"
+            type="number"
+            min="1"
+            :max="refundRemaining"
+            step="1"
+            required
+          />
+        </label>
+        <label class="purchase-field">
+          <span>Mode de remboursement</span>
+          <select v-model="refundMethod">
+            <option v-for="(label, method) in paymentMethods" :key="method" :value="method">
+              {{ label }}
+            </option>
+          </select>
+        </label>
+        <label class="purchase-field">
+          <span>Référence externe <small>(facultatif)</small></span>
+          <input v-model="refundReference" maxlength="160" />
+        </label>
+        <label class="purchase-field">
+          <span>Motif du remboursement</span>
+          <textarea v-model="refundReason" minlength="3" maxlength="500" required rows="3" />
+        </label>
+      </div>
+      <button
+        class="primary-button"
+        type="submit"
+        :disabled="savingRefund || refundRemaining === 0"
+      >
+        {{ savingRefund ? 'Enregistrement…' : 'Confirmer le remboursement' }}
+      </button>
+    </template>
   </form>
 </template>
