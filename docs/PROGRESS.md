@@ -111,8 +111,10 @@
 
 ## Équipe et paramètres
 
-- Les routes `Équipe` et `Paramètres` indiquent explicitement les limites API actuelles. La page paramètres affiche les valeurs réelles de la boutique active en lecture seule.
-- L’API ne possède pas encore d’opérations d’invitation/employé ni de modification des paramètres; ces écrans ne prétendent donc pas gérer ces actions.
+- Réalisé localement sur `feature/shop-settings` : formulaire shop-scoped pour les coordonnées, identifiants d’entreprise, préfixe de reçu, garantie par défaut, moyens de paiement et pied de reçu; le logo privé se charge avec la session et peut être ajouté ou supprimé.
+- Cette interface dépend des routes de paramètres et de logo de la branche API `feature/shop-settings` (PR #1); le parcours authentifié avec les deux dépôts reste à valider.
+- Les validations exécutées sur cette branche : TypeScript, lint, format, Vitest (4 fichiers, 6 tests), build et Playwright Chromium (13 tests) passent. Playwright a été lancé hors sandbox pour autoriser l’écoute locale.
+- L’interface Équipe et l’acceptation des invitations sont réalisées sur la branche web `feature/employee-invitations`, liée à l’API (PR #2).
 
 ## Intégration continue
 
